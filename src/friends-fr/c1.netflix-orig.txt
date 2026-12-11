@@ -1,0 +1,364 @@
+// LOTE 1 — LEAD + CREDENCIAL (0 → 150 s da voz bruta). Uma ideia por quadro; o que é dito em sequência TROCA no mesmo lugar.
+import React from "react";
+import { Img, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { C, CP, FONTE, FUNDO, FUNDO_FRIO, FUNDO_QUENTE, Tela, Slot, Pop, Reveal, Rotulo, Titulo, Chave, Visto, Seta, Conta, useLin, useP } from "./tema";
+import { EpPalavras, NetflixTrickMarca, Mapa, pinosMundo, Gravacao, Mira, Leitura, useTx, ROXO, useAt, TK, Player, SubES, SubCola, SubEN, useClipT, Clipe, Chip, Giga, Riscado, Barra, Cabeca, Meio, Sub, Coment, Rosca, Escada, VERM, VERDE, CINZA, CLIPS } from "./kit";
+
+// 0,0 — HOOK: a cena real já tocando no frame 0, legenda acendendo na fala
+export const Hook: React.FC<CP> = ({ de }) => {
+  const at = useAt(de);
+  const { tc } = useClipT("c1", 0);
+  return (
+    <Tela fundo={FUNDO}>
+      <Cabeca top={170} gap={6}>
+        <NetflixTrickMarca h={118} />
+        <Reveal d={at("to learn Spanish")}><Titulo size={92} cor={C.creme} style={{ marginTop: 22 }}>to learn Spanish</Titulo></Reveal>
+      </Cabeca>
+      <Meio top={530}><Player clip="c1" d={-1} w={1000} barra={tc / CLIPS.c1.dur} sub={<SubES clip="c1" tc={tc} size={48} />} /></Meio>
+      <Meio top={1150}>
+        <Slot itens={[
+          [at("while you're doing"), <Clipe nome="dirigir" w={1000} h={500} rot="while you drive" seg={3} />],
+          [at("in your day"), <Clipe nome="bike" w={1000} h={500} rot="while you work out" seg={3} />],
+          [at("using nothing but"), <Clipe nome="fone" w={1000} h={500} rot="just a pair of earbuds" seg={4} pos="50% 30%" />],
+        ]} />
+      </Meio>
+    </Tela>
+  );
+};
+
+// 7,6 — a tradução mental desliga
+export const Traducao: React.FC<CP> = ({ de }) => {
+  const at = useAt(de);
+  const f = useCurrentFrame();
+  const off = at("switch off");
+  const on = 1 - useLin(off, 7);
+  const desligado = f >= off + 4;
+  return (
+    <Tela fundo={FUNDO_FRIO}>
+      <Cabeca rot="why it works" top={150}>
+        <TK t="Mental translation" d={0} size={104} />
+        <div style={{ display: "flex", alignItems: "center", gap: 30, marginTop: 14 }}>
+          <Chave on={on} w={300} corOn={CINZA} />
+          <div style={{ fontFamily: FONTE.mono, fontWeight: 600, fontSize: 64, letterSpacing: 6, color: desligado ? VERM : CINZA }}>{desligado ? "OFF" : "ON"}</div>
+        </div>
+      </Cabeca>
+      {/* o caminho: ouve → (traduz) → entende */}
+      <Meio top={720} style={{ gap: 0 }}>
+        <Chip size={76} fundo="#15171C">estoy al mando</Chip>
+        <div style={{ height: 300, position: "relative", width: 900, display: "flex", justifyContent: "center", alignItems: "center" }}>
+          <div style={{ position: "absolute", left: 449, top: 12, width: 4, height: 276, background: desligado ? VERM : "var(--tr)" }} />
+          <div style={{ position: "relative", opacity: desligado ? 0.35 : 1 }}>
+            <Chip size={50} cor={CINZA} fundo="#0E1014" borda="var(--tr)"><Riscado d={off + 2}>translate to English first</Riscado></Chip>
+          </div>
+        </div>
+        <Pop d={at("actually acquire")}><Chip size={76} fundo={ROXO} borda={ROXO} cor="#fff">you just understand</Chip></Pop>
+      </Meio>
+      <Meio top={1480}><Reveal d={at("acquire the language", de, true) - 22}><Sub size={58}>Your brain <span style={{ color: "var(--tx)", fontWeight: 800 }}>acquires</span> the language</Sub></Reveal></Meio>
+    </Tela>
+  );
+};
+
+// 15,0 — a mesma cena de novo: o ouvido afina
+export const Repeticao: React.FC<CP> = ({ de }) => {
+  const at = useAt(de);
+  const f = useCurrentFrame();
+  const claro = interpolate(f, [0, at("better and better", de, true)], [0, 1], { extrapolateRight: "clamp" });
+  const { tc } = useClipT("c2", 0);
+  return (
+    <Tela fundo={FUNDO}>
+      <Cabeca rot="repetition" top={150}><TK t="Same scene. *Again.*" d={0} size={116} /></Cabeca>
+      <Meio top={520}><Player clip="c2" w={1000} rep barra={tc / CLIPS.c2.dur} sub={<SubCola clip="c2" claro={claro} size={46} />} /></Meio>
+      <Meio top={1190} style={{ gap: 26 }}>
+        <Rotulo cor={CINZA} size={34}>what your ear catches</Rotulo>
+        <Barra v={0.1 + claro * 0.86} w={900} h={34} />
+        <Giga size={210}><Conta d={0} dur={at("better and better", de, true)} de={10} ate={96} sufixo="%" /></Giga>
+      </Meio>
+    </Tela>
+  );
+};
+
+// 21,1 — o embolado: tudo grudado → separa
+export const Embolado: React.FC<CP> = ({ de }) => {
+  const at = useAt(de);
+  const f = useCurrentFrame();
+  const some = at("just disappears");
+  const p = useP(some, 12);
+  const corre = interpolate(f, [0, some], [60, -1500], { extrapolateRight: "clamp" });
+  return (
+    <Tela fundo={FUNDO_QUENTE}>
+      <Cabeca rot={f < some ? "how Spanish sounds today" : "after the trick"} rotCor={f < some ? "#fff" : "#fff"} top={150}>
+        {f < some ? <TK t="One big *blur*" d={0} size={124} acento="#fff" /> : <Pop d={some}><Titulo size={124}>Crystal clear</Titulo></Pop>}
+      </Cabeca>
+      {f < some ? (
+        <>
+          <div style={{ position: "absolute", top: 640, left: corre, whiteSpace: "nowrap", fontFamily: FONTE.tit, fontWeight: 800, fontSize: 210, letterSpacing: -10, color: "var(--tx)", filter: "blur(5px)" }}>asíqueapartirdeahoraestoyalmandoyo</div>
+          <Meio top={1010}><Slot itens={[[at("glued together"), <Chip size={60} fundo="rgba(0,0,0,.4)">all glued together</Chip>], [at("way too fast"), <Chip size={60} fundo="rgba(0,0,0,.4)">way too fast</Chip>]]} /></Meio>
+        </>
+      ) : (
+        <Meio top={560} style={{ gap: 18 }}>
+          {["así que", "a partir de ahora", "estoy al mando", "yo."].map((l, i) => (
+            <div key={i} style={{ fontFamily: FONTE.tit, fontWeight: 800, fontSize: 150, letterSpacing: -6, lineHeight: 1.02, textAlign: "center", width: 1080, color: "var(--tx)", opacity: interpolate(p, [i * 0.15, i * 0.15 + 0.4], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }), filter: `blur(${(1 - p) * 8}px)` }}>{l}</div>
+          ))}
+        </Meio>
+      )}
+    </Tela>
+  );
+};
+
+// 27,6 — a primeira meta: 1 episódio, 100 % em espanhol, sem legenda
+export const PrimeiroEp: React.FC<CP> = ({ de }) => {
+  const at = useAt(de);
+  const f = useCurrentFrame();
+  const sem = at("with no subtitles");
+  return (
+    <Tela fundo={FUNDO}>
+      <Cabeca rot="your first goal" top={150}><TK t="Your first *episode*" d={0} size={112} /></Cabeca>
+      <Meio top={500}>
+        <Player clip="c0" ini={9} w={1000} tag="Episode 1" barra={null}>
+          {f >= sem && <div style={{ position: "absolute", left: 0, right: 0, bottom: 44, display: "flex", justifyContent: "center" }}><Pop d={sem}><Chip size={46} fundo="rgba(0,0,0,.72)" cor="#fff">subtitles: OFF</Chip></Pop></div>}
+        </Player>
+      </Meio>
+      <Meio top={1130} style={{ gap: 8 }}>
+        <Pop d={at("one hundred percent")}><Giga size={300}><Conta d={at("one hundred percent")} dur={16} ate={100} sufixo="%" /></Giga></Pop>
+        <Slot itens={[
+          [at("in Spanish", de + 2), <Sub size={64}>in Spanish</Sub>],
+          [sem, <Sub size={64}>with no subtitles</Sub>],
+          [at("in a matter of days"), <Sub size={72}><span style={{ color: VERM, fontWeight: 800 }}>days</span>, not <Riscado d={at("not years")}>years</Riscado></Sub>],
+        ]} />
+      </Meio>
+    </Tela>
+  );
+};
+
+// 36,2 — alunos largaram a aula presencial nos EUA
+export const AulaEUA: React.FC<CP> = ({ de }) => {
+  const at = useAt(de);
+  const f = useCurrentFrame();
+  const larga = at("dropped those classes");
+  return (
+    <Tela fundo={FUNDO_FRIO}>
+      <Cabeca rot="my students" top={150}>
+        <Slot itens={[[0, <TK t="In-person Spanish classes" d={0} size={100} />], [at("In Mexico"), <Titulo size={108}>in <span style={{ color: VERM }}>Mexico</span></Titulo>], [larga, <Titulo size={108}><Riscado d={larga + 3}>In-person classes</Riscado></Titulo>]]} />
+      </Cabeca>
+      <Meio top={480}>
+        <div style={{ position: "relative", filter: f >= larga + 6 ? "grayscale(1) brightness(.55)" : undefined }}>
+          <Clipe nome="sala2" w={1000} h={600} seg={9} />
+        </div>
+      </Meio>
+      <Meio top={1150} style={{ gap: 30 }}>
+        {f >= larga && <Seta d={larga + 4} x1={540} y1={-50} x2={540} y2={20} curva={0} cor={VERM} />}
+        <Pop d={at("to do this same trick")}><div style={{ marginTop: 50 }}><Player clip="c1" w={640} tag="this same trick" barra={null} /></div></Pop>
+      </Meio>
+    </Tela>
+  );
+};
+
+// 46,0 — o 2º episódio fica mais fácil
+export const Segundo: React.FC<CP> = ({ de }) => {
+  const at = useAt(de);
+  const e2 = at("the second one");
+  return (
+    <Tela fundo={FUNDO}>
+      <Cabeca rot="what happens in episode 2" top={130}>
+        <Slot itens={[[0, <TK t="Episode 1: *everything is new*" d={0} size={96} />], [e2, <Titulo size={96}>Episode 2: <span style={{ color: VERM }}>you know most of it</span></Titulo>], [at("It gets much easier"), <Titulo size={104}>It gets <span style={{ color: VERM }}>much easier</span></Titulo>], [at("Much, much easier"), <Titulo size={104}>Much, <span style={{ color: VERM }}>much</span> easier</Titulo>]]} />
+      </Cabeca>
+      <Meio top={440}><EpPalavras enche0={at("after you understand your first") + 10} estagios={[{ d: 0, novos: 40 }, { d: e2, novos: 11 }, { d: at("Much, much easier"), novos: 4 }]} /></Meio>
+    </Tela>
+  );
+};
+
+// 57,7 — entende de primeira → espanhol operacional
+export const DePrimeira: React.FC<CP> = ({ de }) => {
+  const at = useAt(de);
+  const op = at("your Spanish is fully");
+  const f = useCurrentFrame();
+  return (
+    <Tela fundo={f >= op ? FUNDO_QUENTE : FUNDO}>
+      <Cabeca rot={f >= op ? "and when that happens" : "the words repeat"} rotCor={f >= op ? "#fff" : CINZA} top={150}>
+        <Slot itens={[[0, <TK t="Understood. *First time.*" d={0} size={110} />], [op, <Titulo size={132}>Fully operational</Titulo>]]} />
+      </Cabeca>
+      <Meio top={560}><Player clip="c5" w={1000} tag="first listen" tagCor="rgba(0,0,0,.7)" barra={null} sub={<SubES clip="c5" tc={99} size={52} />} /></Meio>
+      <Meio top={1230}><Pop d={at("the first time you hear it")}><div style={{ display: "flex", alignItems: "center", gap: 26 }}><Visto d={at("the first time you hear it") + 3} size={110} cor="#fff" grossura={16} /><Sub size={70} cor="#fff">you got all of it</Sub></div></Pop></Meio>
+    </Tela>
+  );
+};
+
+// 65,8 — o que "operacional" quer dizer
+export const Operacional: React.FC<CP> = ({ de }) => {
+  const at = useAt(de);
+  const dia = at("And that immersion");
+  return (
+    <Tela fundo={FUNDO}>
+      <Cabeca rot="operational Spanish" top={150}><TK t="Now you can" d={0} size={112} /></Cabeca>
+      <Meio top={470}>
+        <Slot itens={[
+          [0, <Clipe nome="tv" w={1000} h={760} rot="watch movies without subtitles" seg={3} />],
+          [at("have conversations"), <Clipe nome="ligacao" w={1000} h={760} rot="have conversations in Spanish" seg={3} />],
+          [at("read books"), <Clipe nome="estudo" w={1000} h={760} rot="read books in Spanish" seg={3} />],
+        ]} />
+      </Meio>
+      <Meio top={1330} style={{ gap: 26 }}>
+        <Reveal d={dia}><Sub size={62}>more fluent <span style={{ color: VERM, fontWeight: 800 }}>every single day</span></Sub></Reveal>
+        <Reveal d={dia}><Barra v={useLin(dia, 80) * 0.9 + 0.1} w={900} h={30} /></Reveal>
+      </Meio>
+    </Tela>
+  );
+};
+
+// 75,4 — pra que você quer o espanhol
+export const Metas: React.FC<CP> = ({ de }) => {
+  const at = useAt(de);
+  const f = useCurrentFrame();
+  const m = at("measure your own progress");
+  const b = at("to get a better job");
+  return (
+    <Tela fundo={FUNDO_FRIO}>
+      <Cabeca rot="if you want to" top={150}><TK t="Learn Spanish *for good*" d={0} size={112} /></Cabeca>
+      {f < b ? (
+        <Meio top={640} style={{ gap: 60 }}>
+          <Reveal d={m}><Sub size={60}>and measure every step</Sub></Reveal>
+          <div style={{ display: "flex", alignItems: "center", gap: 0 }}>
+            {[0, 1, 2, 3].map((i) => {
+              const d = m + 8 + i * 14;
+              const on = f >= d;
+              return (
+                <React.Fragment key={i}>
+                  {i > 0 && <div style={{ width: 150, height: 8, background: on ? VERM : "var(--tr)" }} />}
+                  <div style={{ width: 130, height: 130, borderRadius: "50%", border: `8px solid ${on ? VERM : "var(--tr)"}`, background: on ? VERM : "transparent", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONTE.mono, fontWeight: 600, fontSize: 56, color: on ? "#fff" : CINZA }}>{i + 1}</div>
+                </React.Fragment>
+              );
+            })}
+          </div>
+          <Reveal d={m + 8}><Rotulo cor={CINZA} size={34}>every new goal you hit</Rotulo></Reveal>
+        </Meio>
+      ) : (
+        <Meio top={470}>
+          <Slot itens={[
+            [b, <Clipe nome="entrevista" w={1000} h={760} rot="a better job" seg={3} />],
+            [at("to travel"), <Clipe nome="aviao" w={1000} h={760} rot="travel" seg={3} />],
+            [at("or even to live abroad"), <Clipe nome="aviao2" w={1000} h={760} rot="or live abroad" seg={4} />],
+          ]} />
+        </Meio>
+      )}
+    </Tela>
+  );
+};
+
+// 86,1 — a única coisa que funcionou (prova: comentários reais)
+export const Unica: React.FC<CP> = ({ de }) => {
+  const at = useAt(de);
+  return (
+    <Tela fundo={FUNDO}>
+      <Cabeca rot="after everything I tried" top={150}>
+        <Slot itens={[[0, <TK t="The only thing that *actually worked*" d={0} size={104} />], [at("And not just me"), <Titulo size={104}>And <span style={{ color: VERM }}>thousands</span> of students</Titulo>]]} />
+      </Cabeca>
+      <Meio top={640}>
+        <Slot itens={[
+          [0, <Giga size={170} style={{ lineHeight: 1.04 }}>fluent in a<br /><span style={{ color: VERM }}>second</span><br />language</Giga>],
+          [at("And not just me") + 6, <Coment user="davii_pp" likes={16} size={70} texto={<>Give this man an Oscar! I learn like this and <span style={{ color: "var(--tx)", fontWeight: 800 }}>it works!</span></>} />],
+          [at("who applied these"), <Coment user="alexandredantas89" likes={1} size={70} texto={<>I took the same path to learn! This technique <span style={{ color: "var(--tx)", fontWeight: 800 }}>really worked</span> very well.</>} />],
+        ]} />
+      </Meio>
+      <Meio top={1610}><Reveal d={at("And not just me") + 6}><Rotulo cor={CINZA} size={30}>real comments · translated</Rotulo></Reveal></Meio>
+      <Meio top={1215}><Mapa d={at("around the world") - 6} w={720} h={350} pinos={pinosMundo(at("around the world"), 5)} /></Meio>
+    </Tela>
+  );
+};
+
+// 100,2 — quem está falando
+export const Marcos: React.FC<CP> = ({ de }) => {
+  const at = useAt(de);
+  return (
+    <Tela fundo={FUNDO_FRIO}>
+      <Meio top={150}>
+        <Gravacao nome="marcos1" w={760} h={1010} seg={11} />
+      </Meio>
+      <Meio top={1200} style={{ gap: 14 }}>
+        <TK t="Marcos Silva" d={at("My name is")} size={124} />
+        <Slot itens={[
+          [at("completely addicted"), <Sub size={62}>addicted to <span style={{ color: VERM, fontWeight: 800 }}>languages</span></Sub>],
+          [at("born and raised"), <Sub size={62}>born and raised in <span style={{ color: "var(--tx)", fontWeight: 800 }}>Brazil</span></Sub>],
+          [at("I learned English"), <Sub size={62}>learned English with <span style={{ color: VERM, fontWeight: 800 }}>this exact trick</span></Sub>],
+        ]} />
+      </Meio>
+    </Tela>
+  );
+};
+export const Vendedor: React.FC<CP> = ({ de }) => {
+  const at = useAt(de);
+  return (
+    <Tela fundo={FUNDO}>
+      <Cabeca rot="how fluent" top={150}><TK t="Selling to *Americans*" d={0} size={112} /></Cabeca>
+      <Meio top={470}><Clipe nome="ligacao" w={1000} h={760} rot="over the phone" seg={9} d={0} /></Meio>
+      <Meio top={1310} style={{ gap: 22 }}>
+        <Reveal d={at("for a company")}><Chip size={56}>for a company in the United States</Chip></Reveal>
+        <Reveal d={at("without ever leaving")}><Chip size={56} fundo={ROXO} borda={ROXO} cor="#fff">without ever leaving Brazil</Chip></Reveal>
+      </Meio>
+    </Tela>
+  );
+};
+
+// 118,4 — Fluency Route e os 90 %
+export const Noventa: React.FC<CP> = ({ de }) => {
+  const at = useAt(de);
+  const n = at("ninety percent");
+  const v = useLin(n, 24) * 0.9;
+  return (
+    <Tela fundo={FUNDO_QUENTE}>
+      <Cabeca rot="head of Fluency Route" rotCor="#fff" top={150}><TK t="Essential fluency" d={at("essential fluency") - 8} size={120} acento="#fff" /></Cabeca>
+      <Meio top={560}>
+        <Rosca v={v} size={640} cor="#fff" grossura={54}>
+          <Giga size={230} cor="#fff">{Math.round(v * 100)}%</Giga>
+        </Rosca>
+      </Meio>
+      <Meio top={1280} style={{ gap: 14 }}>
+        <Reveal d={n}><Sub size={64} cor="#fff">of what people say</Sub></Reveal>
+        <Reveal d={at("in real conversations")}><Sub size={64} cor="#fff">in <span style={{ fontWeight: 800 }}>real conversations</span></Sub></Reveal>
+      </Meio>
+    </Tela>
+  );
+};
+
+// 128,5 — o vídeo polêmico (take dele + título em inglês)
+export const Polemico: React.FC<CP> = ({ de }) => {
+  const at = useAt(de);
+  const nome = at("This Is Boring");
+  const T = useTx();
+  return (
+    <Tela fundo={FUNDO}>
+      <Cabeca rot="my channel · brazil" top={130}><TK t="One of the most *controversial* videos" d={0} size={94} /></Cabeca>
+      <Meio top={430}>
+        {/* o VÍDEO REAL do YouTube (recorte da câmera dele; a tela do vídeo é um documento em português) */}
+        <div style={{ width: 900, borderRadius: 14, overflow: "hidden", background: T.painel, border: "1.5px solid " + T.fio }}>
+          <div style={{ position: "relative" }}>
+            <Clipe nome="youtube" w={900} h={760} seg={11} style={{ borderRadius: 0, boxShadow: "none" }} />
+            <Leitura style={{ left: 30, top: 26 }}>THE ACTUAL VIDEO</Leitura>
+            <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 8, background: "rgba(255,255,255,.25)" }}><div style={{ width: "34%", height: "100%", background: "#FF0033" }} /></div>
+          </div>
+          <div style={{ padding: "28px 34px 32px", minHeight: 250 }}>
+            <Reveal d={nome}><div style={{ fontFamily: FONTE.sans, fontWeight: 700, fontSize: 58, lineHeight: 1.12, color: "var(--tx)", letterSpacing: -1.5 }}>This Is Boring, But It Made Me Fluent</div></Reveal>
+            <Reveal d={nome + 10}><div style={{ fontFamily: FONTE.mono, fontWeight: 500, fontSize: 34, letterSpacing: 1, color: CINZA, marginTop: 16 }}>420,683 views · 976 comments</div></Reveal>
+          </div>
+        </div>
+      </Meio>
+    </Tela>
+  );
+};
+
+// 139,7 — alunos no mundo inteiro (comentário real de quem tem marido americano)
+export const Mundo: React.FC<CP> = ({ de }) => {
+  const at = useAt(de);
+  return (
+    <Tela fundo={FUNDO_FRIO}>
+      <Cabeca rot="Fluency Route today" top={130}><TK t="Students *all over the world*" d={0} size={104} /></Cabeca>
+      <Meio top={470}><Mapa d={0} pinos={pinosMundo(at("all over the world") - 4, 6)} /></Meio>
+      <Meio top={1130}>
+        <Slot itens={[
+          [at("day after day"), <Coment user="elenirrheinheimer8254" likes={2} size={54} texto={<>My husband is <span style={{ color: "var(--tx)", fontWeight: 800 }}>American</span> and he's using this continuous repetition method. His Portuguese has <span style={{ color: VERM, fontWeight: 800 }}>improved a lot.</span></>} />],
+          [at("and are now feeling"), <Coment user="jessicabc05" likes={27} size={62} texto={<>Being fluent is <span style={{ color: "var(--tx)", fontWeight: 800 }}>exactly</span> what he said. Perfect video!</>} />],
+        ]} />
+      </Meio>
+      <Meio top={1668}><Reveal d={at("day after day")}><Rotulo cor={CINZA} size={30}>real comments · translated</Rotulo></Reveal></Meio>
+    </Tela>
+  );
+};
